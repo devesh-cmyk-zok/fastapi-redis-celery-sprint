@@ -26,21 +26,33 @@ def divide_numbers(a, b):
 
     return result
 
-@celery_app.task(bind=True, max_retries=3, default_retry_delay=5)
+@celery_app.task(
+    bind=True,
+    max_retries=3
+)
 def retry_example(self):
 
     try:
 
-        print("Attempt:", self.request.retries + 1)
+        attempt = self.request.retries + 1
 
-        # Simulate a temporary failure
-        raise Exception("External service unavailable")
+        print("Attempt:", attempt)
 
-    except Exception as error:
+        if attempt < 3:
+            raise ConnectionError("External service unavailable")
+
+        print("External service recovered!")
+
+        return "Task completed successfully!"
+
+    except ConnectionError as error:
 
         print("Task failed. Retrying...")
 
-        raise self.retry(exc=error)
+        raise self.retry(
+            exc=error,
+            countdown=2 ** (self.request.retries + 1)
+        )
 
 @celery_app.task(
     soft_time_limit=10,
