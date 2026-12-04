@@ -1,24 +1,26 @@
-
+import json
 from contextlib import asynccontextmanager
 
 import httpx
 import redis.asyncio as redis
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    # Create Redis connection
+    # Redis connection
     app.state.redis = redis.Redis(
         host="localhost",
         port=6379,
         decode_responses=True
     )
 
-    # Create HTTP client
-    app.state.http_client = httpx.AsyncClient()
+    # HTTP client connection
+    app.state.http_client = httpx.AsyncClient(
+        timeout=10.0
+    )
 
     yield
 
@@ -32,38 +34,43 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def home():
-    return {"message": "FastAPI Redis Caching API is running"}
+    return {
+        "message": "FastAPI Redis Caching API is running"
+    }
 
 
 @app.get("/posts")
 async def get_posts(request: Request):
 
-    # Get Redis and HTTP clients
     redis_client = request.app.state.redis
     http_client = request.app.state.http_client
 
     # Check Redis cache
     cached_data = await redis_client.get("posts")
 
-    if cached_data:
+    if cached_data is not None:
         return {
             "source": "Redis Cache",
-            "data": __import__("json").loads(cached_data)
+            "data": json.loads(cached_data)
         }
 
-    # Cache miss: fetch data from external API
-    response = await http_client.get(
-        "https://jsonplaceholder.typicode.com/posts",
-        timeout=10.0
-    )
+    # Cache miss: Fetch from external API
+    try:
+        response = await http_client.get(
+            "https://jsonplaceholder.typicode.com/posts"
+        )
 
-    response.raise_for_status()
+        response.raise_for_status()
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=502,
+            detail="External API is unavailable"
+        )
 
     data = response.json()
 
-    # Store response in Redis for 60 seconds
-    import json
-
+    # Store data in Redis for 60 seconds
     await redis_client.set(
         "posts",
         json.dumps(data),
