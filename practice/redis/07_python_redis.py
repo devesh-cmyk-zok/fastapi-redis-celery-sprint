@@ -1,53 +1,45 @@
 
-import redis
-import json
+import asyncio
+import redis.asyncio as redis
 
-# Connect to Redis
-r = redis.Redis(
-    host="localhost",
-    port=6379,
-    decode_responses=True
-)
 
-try:
-    print("Redis connected:", r.ping())
+async def main():
 
-    # Python dictionary
-    document = {
-        "id": 101,
-        "filename": "resume.pdf",
-        "status": "processing",
-        "pages": 5
-    }
+    # Connect to Redis asynchronously
+    r = redis.Redis(
+        host="localhost",
+        port=6379,
+        decode_responses=True
+    )
 
-    # Convert Python dictionary into JSON string
-    json_data = json.dumps(document)
+    try:
+        # Check connection
+        print("Redis connected:", await r.ping())
 
-    # Store JSON string in Redis
-    r.set("document:101", json_data)
+        # Store data
+        await r.set("username", "Devesh")
+        await r.set("role", "AI Engineer")
 
-    # Retrieve JSON string from Redis
-    stored_data = r.get("document:101")
+        # Retrieve data
+        username = await r.get("username")
+        role = await r.get("role")
 
-    # Convert JSON string back into Python dictionary
-    retrieved_document = json.loads(stored_data)
+        print("Username:", username)
+        print("Role:", role)
 
-    print("Retrieved document:", retrieved_document)
-    print("Filename:", retrieved_document["filename"])
-    print("Status:", retrieved_document["status"])
+        # Check whether key exists
+        exists = await r.exists("username")
+        print("Username exists:", exists)
 
-finally:
-    r.close()
+        # Delete a key
+        await r.delete("role")
 
-tasks = [
-    "upload_pdf",
-    "extract_text",
-    "save_to_database"
-]
+        print("Role after deletion:", await r.get("role"))
 
-json_data = json.dumps(tasks)
-r.set("document_tasks", json_data)
+    finally:
+        # Close asynchronous connection
+        await r.aclose()
 
-retrieved_tasks = json.loads(r.get("document_tasks"))
 
-print(retrieved_tasks)
+if __name__ == "__main__":
+    asyncio.run(main())
