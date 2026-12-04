@@ -1,0 +1,16 @@
+
+SET otp "482913"
+EXPIRE otp 60
+TTL otp
+
+SET session "user_101" EX 120
+TTL session
+
+PERSIST session
+TTL session
+
+SET temporary_data "hello"
+TTL temporary_data
+
+SET short_lived "testing" EX 5
+TTL short_lived

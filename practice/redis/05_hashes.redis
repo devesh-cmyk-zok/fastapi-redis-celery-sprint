@@ -1,0 +1,22 @@
+
+HSET document:101 id "DOC101" filename "resume.pdf" status "processing" pages 5
+
+HGETALL document:101
+
+HGET document:101 status
+
+HSET document:101 status "completed"
+
+HMGET document:101 filename status
+
+HEXISTS document:101 status
+
+HLEN document:101
+
+HKEYS document:101
+
+HVALS document:101
+
+HDEL document:101 pages
+
+HGETALL document:101

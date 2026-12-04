@@ -1,0 +1,22 @@
+
+SADD skills "Python" "FastAPI" "PostgreSQL"
+
+SMEMBERS skills
+
+SADD skills "Python"
+
+SISMEMBER skills "Python"
+SISMEMBER skills "Java"
+
+SREM skills "PostgreSQL"
+
+SCARD skills
+
+SMEMBERS skills
+
+SADD backend_skills "Python" "FastAPI" "Redis"
+SADD ai_skills "Python" "PyTorch" "TensorFlow"
+
+SUNION backend_skills ai_skills
+
+SINTER backend_skills ai_skills

@@ -1,0 +1,18 @@
+
+PING
+
+SET name "Devesh"
+
+GET name
+
+EXISTS name
+
+TYPE name
+
+DEL name
+
+EXISTS name
+
+INFO server
+
+DBSIZE

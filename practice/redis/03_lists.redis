@@ -1,0 +1,20 @@
+
+LPUSH tasks "upload_pdf"
+LPUSH tasks "extract_text"
+LPUSH tasks "save_to_database"
+
+LRANGE tasks 0 -1
+
+RPUSH tasks "send_notification"
+
+LRANGE tasks 0 -1
+
+LLEN tasks
+
+LINDEX tasks 0
+LINDEX tasks 1
+
+LPOP tasks
+RPOP tasks
+
+LRANGE tasks 0 -1

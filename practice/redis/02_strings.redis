@@ -1,0 +1,17 @@
+
+SET project "Document Processor"
+GET project
+
+MSET name "Devesh" language "Python" database "PostgreSQL"
+MGET name language database
+
+SET page_visits 10
+INCR page_visits
+INCR page_visits
+GET page_visits
+DECR page_visits
+GET page_visits
+
+SET greeting "Hello"
+APPEND greeting " Devesh"
+GET greeting
