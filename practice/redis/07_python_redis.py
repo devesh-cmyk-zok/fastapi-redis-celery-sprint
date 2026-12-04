@@ -1,7 +1,8 @@
 
 import redis
+import json
 
-# 1. Connect to Redis
+# Connect to Redis
 r = redis.Redis(
     host="localhost",
     port=6379,
@@ -9,28 +10,44 @@ r = redis.Redis(
 )
 
 try:
-    # 2. Check connection
     print("Redis connected:", r.ping())
 
-    # 3. Store data
-    r.set("username", "Devesh")
-    r.set("role", "AI Engineer")
+    # Python dictionary
+    document = {
+        "id": 101,
+        "filename": "resume.pdf",
+        "status": "processing",
+        "pages": 5
+    }
 
-    # 4. Retrieve data
-    username = r.get("username")
-    role = r.get("role")
+    # Convert Python dictionary into JSON string
+    json_data = json.dumps(document)
 
-    print("Username:", username)
-    print("Role:", role)
+    # Store JSON string in Redis
+    r.set("document:101", json_data)
 
-    # 5. Check whether a key exists
-    print("Username exists:", r.exists("username"))
+    # Retrieve JSON string from Redis
+    stored_data = r.get("document:101")
 
-    # 6. Delete a key
-    r.delete("role")
+    # Convert JSON string back into Python dictionary
+    retrieved_document = json.loads(stored_data)
 
-    print("Role after deletion:", r.get("role"))
+    print("Retrieved document:", retrieved_document)
+    print("Filename:", retrieved_document["filename"])
+    print("Status:", retrieved_document["status"])
 
 finally:
-    # 7. Close the connection
     r.close()
+
+tasks = [
+    "upload_pdf",
+    "extract_text",
+    "save_to_database"
+]
+
+json_data = json.dumps(tasks)
+r.set("document_tasks", json_data)
+
+retrieved_tasks = json.loads(r.get("document_tasks"))
+
+print(retrieved_tasks)
